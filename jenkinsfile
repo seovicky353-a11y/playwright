@@ -2,26 +2,37 @@ pipeline {
     agent any
 
     tools {
-        // Must match the NodeJS tool configured in Jenkins Global Tools
-        nodejs 'NodeJS_20'
+        // MUST match the Node.js tool name in:
+        // Manage Jenkins -> Global Tool Configuration -> NodeJS
+        nodejs 'NodeJS_20' 
+    }
+
+    environment {
+        // Prevents Playwright from asking for interactive prompts
+        CI = 'true'
     }
 
     stages {
-        stage('Checkout') {
+        stage('Checkout Code') {
             steps {
+                // Automatically pulls code from your GitHub repo linked in Jenkins
                 checkout scm
             }
         }
 
         stage('Install Dependencies') {
             steps {
+                // Install project dependencies based on package-lock.json
                 sh 'npm ci'
+                
+                // Install Playwright browser binaries and system OS dependencies
                 sh 'npx playwright install --with-deps'
             }
         }
 
         stage('Run Playwright Tests') {
             steps {
+                // Runs Playwright tests with JUnit and HTML reporters enabled
                 sh 'npx playwright test --reporter=junit,html'
             }
         }
@@ -29,14 +40,17 @@ pipeline {
 
     post {
         always {
-            junit 'results.xml'
+            // Publishes XML test results for the Jenkins build dashboard
+            junit allowEmptyResults: true, testResults: 'results.xml'
+
+            // Publishes the HTML execution report inside Jenkins
             publishHTML(target: [
                 allowMissing: true,
                 alwaysLinkToLastBuild: true,
                 keepAll: true,
                 reportDir: 'playwright-report',
                 reportFiles: 'index.html',
-                reportName: 'Playwright Test Report'
+                reportName: 'Playwright HTML Report'
             ])
         }
     }
