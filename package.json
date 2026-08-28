@@ -2,7 +2,10 @@
   "name": "acme-demo",
   "version": "1.0.0",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "test": "playwright test",
+    "test:ci": "npx playwright test --reporter=line"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
